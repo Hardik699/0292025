@@ -100,6 +100,7 @@ export default function PCLaptopInfo() {
     return allAssets.filter((asset) => !usedIds.includes(asset.id));
   };
 
+  // Initial component load - only runs once
   useEffect(() => {
     // Reset editing state on component load
     setEditingItem(null);
@@ -108,22 +109,25 @@ export default function PCLaptopInfo() {
     const raw = localStorage.getItem(STORAGE_KEY);
     const currentItems = raw ? JSON.parse(raw) : [];
     setItems(currentItems);
+  }, []);
 
+  // Asset refresh when items change - separate to prevent infinite loop
+  useEffect(() => {
     const sysRaw = localStorage.getItem(SYS_STORAGE_KEY);
     const sysList: SysAsset[] = sysRaw ? JSON.parse(sysRaw) : [];
 
     // Get all used IDs for each component type
-    const usedMouseIds = getUsedIds(currentItems, "mouseId");
-    const usedKeyboardIds = getUsedIds(currentItems, "keyboardId");
-    const usedMotherboardIds = getUsedIds(currentItems, "motherboardId");
-    const usedCameraIds = getUsedIds(currentItems, "cameraId");
-    const usedHeadphoneIds = getUsedIds(currentItems, "headphoneId");
-    const usedPowerSupplyIds = getUsedIds(currentItems, "powerSupplyId");
-    const usedStorageIds = getUsedIds(currentItems as any, "storageId" as any);
+    const usedMouseIds = getUsedIds(items, "mouseId");
+    const usedKeyboardIds = getUsedIds(items, "keyboardId");
+    const usedMotherboardIds = getUsedIds(items, "motherboardId");
+    const usedCameraIds = getUsedIds(items, "cameraId");
+    const usedHeadphoneIds = getUsedIds(items, "headphoneId");
+    const usedPowerSupplyIds = getUsedIds(items, "powerSupplyId");
+    const usedStorageIds = getUsedIds(items as any, "storageId" as any);
     const usedRamIds = Array.from(
       new Set([
-        ...getUsedIds(currentItems, "ramId"),
-        ...getUsedIds(currentItems as any, "ramId2" as any),
+        ...getUsedIds(items, "ramId"),
+        ...getUsedIds(items as any, "ramId2" as any),
       ]),
     );
 
