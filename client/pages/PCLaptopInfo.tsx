@@ -787,7 +787,7 @@ export default function PCLaptopInfo() {
                     <SelectTrigger className={`bg-slate-800/50 border-slate-700 text-white ${
                       form.storageType && form.storageType !== "none" ? "opacity-75 cursor-not-allowed" : ""
                     }`}>
-                      <SelectValue placeholder="Select capacity" />
+                      <SelectValue placeholder="Capacity will auto-fill when storage ID is selected" />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-800 border-slate-700 text-white max-h-64">
                       {[
