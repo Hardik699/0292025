@@ -35,7 +35,6 @@ type Asset = {
   storageId?: string;
   storageType?: string;
   storageCapacity?: string;
-  totalRamId?: string;
   totalRamSize?: string;
 };
 
