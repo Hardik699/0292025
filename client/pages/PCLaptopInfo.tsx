@@ -32,6 +32,9 @@ type Asset = {
   headphoneId?: string;
   powerSupplyId?: string;
   ramId?: string;
+  storageId?: string;
+  storageType?: string;
+  storageCapacity?: string;
 };
 
 type SysAsset = { id: string; category: string };
@@ -74,6 +77,8 @@ export default function PCLaptopInfo() {
     headphoneId: "",
     powerSupplyId: "",
     storageId: "",
+    storageType: "",
+    storageCapacity: "",
     ramId: "",
     ramId2: "",
   });
@@ -250,6 +255,8 @@ export default function PCLaptopInfo() {
         headphoneId: itemToEdit.headphoneId || "none",
         powerSupplyId: itemToEdit.powerSupplyId || "none",
         storageId: (itemToEdit as any).storageId || "none",
+        storageType: (itemToEdit as any).storageType || "",
+        storageCapacity: (itemToEdit as any).storageCapacity || "",
         ramId: itemToEdit.ramId || "none",
         ramId2: itemToEdit.ramId2 || "none",
       });
@@ -266,6 +273,8 @@ export default function PCLaptopInfo() {
         headphoneId: "none",
         powerSupplyId: "none",
         storageId: "none",
+        storageType: "",
+        storageCapacity: "",
         ramId: "none",
         ramId2: "none",
       });
@@ -313,6 +322,14 @@ export default function PCLaptopInfo() {
       storageId:
         (form as any).storageId && (form as any).storageId !== "none"
           ? (form as any).storageId.trim()
+          : undefined,
+      storageType:
+        (form as any).storageType && (form as any).storageType.trim()
+          ? (form as any).storageType.trim()
+          : undefined,
+      storageCapacity:
+        (form as any).storageCapacity && (form as any).storageCapacity.trim()
+          ? (form as any).storageCapacity.trim()
           : undefined,
       ramId:
         form.ramId && form.ramId !== "none" ? form.ramId.trim() : undefined,
@@ -412,6 +429,8 @@ export default function PCLaptopInfo() {
       headphoneId: "none",
       powerSupplyId: "none",
       storageId: "none",
+      storageType: "",
+      storageCapacity: "",
       ramId: "none",
       ramId2: "none",
     });
@@ -689,6 +708,88 @@ export default function PCLaptopInfo() {
                   </Select>
                 </div>
                 <div className="space-y-2">
+                  <Label className="text-slate-300">Storage (IDs)</Label>
+                  <Select
+                    value={form.storageId}
+                    onValueChange={(v) =>
+                      setForm((s) => ({ ...s, storageId: v }))
+                    }
+                  >
+                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                      <SelectValue
+                        placeholder={
+                          storageAssets.length
+                            ? "Select available storage"
+                            : "No available storage"
+                        }
+                      />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white max-h-64">
+                      <SelectItem value="none">
+                        <span className="text-slate-400">-- No Storage --</span>
+                      </SelectItem>
+                      {storageAssets.length === 0 ? (
+                        <div className="px-3 py-2 text-slate-400">
+                          No available storage items
+                        </div>
+                      ) : (
+                        storageAssets.map((m) => (
+                          <SelectItem key={m.id} value={m.id}>
+                            {m.id}
+                          </SelectItem>
+                        ))
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-slate-300">Storage Type</Label>
+                  <Select
+                    value={form.storageType}
+                    onValueChange={(v) =>
+                      setForm((s) => ({ ...s, storageType: v }))
+                    }
+                  >
+                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                      <SelectValue placeholder="Select storage type" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white max-h-64">
+                      {["SSD", "HDD", "NVMe"].map((t) => (
+                        <SelectItem key={t} value={t}>
+                          {t}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-slate-300">Storage Capacity</Label>
+                  <Select
+                    value={form.storageCapacity}
+                    onValueChange={(v) =>
+                      setForm((s) => ({ ...s, storageCapacity: v }))
+                    }
+                  >
+                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                      <SelectValue placeholder="Select capacity" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white max-h-64">
+                      {[
+                        "128GB",
+                        "256GB",
+                        "512GB",
+                        "1TB",
+                        "2TB",
+                        "4TB",
+                      ].map((c) => (
+                        <SelectItem key={c} value={c}>
+                          {c}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
                   <Label className="text-slate-300">RAM (IDs)</Label>
                   <Select
                     value={form.ramId}
@@ -797,6 +898,9 @@ export default function PCLaptopInfo() {
                       <TableHead>Camera ID</TableHead>
                       <TableHead>Headphone ID</TableHead>
                       <TableHead>Power Supply ID</TableHead>
+                      <TableHead>Storage ID</TableHead>
+                      <TableHead>Storage Type</TableHead>
+                      <TableHead>Storage Capacity</TableHead>
                       <TableHead>RAM ID</TableHead>
                       <TableHead>RAM 2 ID</TableHead>
                       <TableHead>Actions</TableHead>
@@ -812,6 +916,9 @@ export default function PCLaptopInfo() {
                         <TableCell>{a.cameraId || "-"}</TableCell>
                         <TableCell>{a.headphoneId || "-"}</TableCell>
                         <TableCell>{a.powerSupplyId || "-"}</TableCell>
+                        <TableCell>{(a as any).storageId || "-"}</TableCell>
+                        <TableCell>{(a as any).storageType || "-"}</TableCell>
+                        <TableCell>{(a as any).storageCapacity || "-"}</TableCell>
                         <TableCell>{a.ramId || "-"}</TableCell>
                         <TableCell>{a.ramId2 || "-"}</TableCell>
                         <TableCell>
