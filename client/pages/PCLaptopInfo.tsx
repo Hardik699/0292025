@@ -255,7 +255,7 @@ export default function PCLaptopInfo() {
         headphoneId: itemToEdit.headphoneId || "none",
         powerSupplyId: itemToEdit.powerSupplyId || "none",
         storageId: (itemToEdit as any).storageId || "none",
-        storageType: (itemToEdit as any).storageType || "",
+        storageType: (itemToEdit as any).storageType || "none",
         storageCapacity: (itemToEdit as any).storageCapacity || "",
         ramId: itemToEdit.ramId || "none",
         ramId2: itemToEdit.ramId2 || "none",
