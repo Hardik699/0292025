@@ -711,9 +711,28 @@ export default function PCLaptopInfo() {
                   <Label className="text-slate-300">Storage (IDs)</Label>
                   <Select
                     value={form.storageId}
-                    onValueChange={(v) =>
-                      setForm((s) => ({ ...s, storageId: v }))
-                    }
+                    onValueChange={(v) => {
+                      // Auto-populate storage type and capacity when storage ID is selected
+                      if (v === "none") {
+                        setForm((s) => ({ ...s, storageId: v, storageType: "", storageCapacity: "" }));
+                      } else {
+                        // Find the selected storage asset
+                        const sysRaw = localStorage.getItem("systemAssets");
+                        const sysList = sysRaw ? JSON.parse(sysRaw) : [];
+                        const selectedStorage = sysList.find((asset) => asset.id === v && asset.category === "storage");
+
+                        if (selectedStorage) {
+                          setForm((s) => ({
+                            ...s,
+                            storageId: v,
+                            storageType: selectedStorage.storageType || "",
+                            storageCapacity: selectedStorage.storageCapacity || ""
+                          }));
+                        } else {
+                          setForm((s) => ({ ...s, storageId: v }));
+                        }
+                      }
+                    }}
                   >
                     <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
                       <SelectValue
@@ -743,14 +762,19 @@ export default function PCLaptopInfo() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Storage Type</Label>
+                  <Label className="text-slate-300">
+                    Storage Type {form.storageId && form.storageId !== "none" && "(Auto-filled)"}
+                  </Label>
                   <Select
                     value={form.storageType}
                     onValueChange={(v) =>
                       setForm((s) => ({ ...s, storageType: v }))
                     }
+                    disabled={form.storageId && form.storageId !== "none"}
                   >
-                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                    <SelectTrigger className={`bg-slate-800/50 border-slate-700 text-white ${
+                      form.storageId && form.storageId !== "none" ? "opacity-75" : ""
+                    }`}>
                       <SelectValue placeholder="Select storage type" />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-800 border-slate-700 text-white max-h-64">
@@ -763,14 +787,19 @@ export default function PCLaptopInfo() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Storage Capacity</Label>
+                  <Label className="text-slate-300">
+                    Storage Capacity {form.storageId && form.storageId !== "none" && "(Auto-filled)"}
+                  </Label>
                   <Select
                     value={form.storageCapacity}
                     onValueChange={(v) =>
                       setForm((s) => ({ ...s, storageCapacity: v }))
                     }
+                    disabled={form.storageId && form.storageId !== "none"}
                   >
-                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                    <SelectTrigger className={`bg-slate-800/50 border-slate-700 text-white ${
+                      form.storageId && form.storageId !== "none\" ? \"opacity-75\" : "
+                    }`}>
                       <SelectValue placeholder="Select capacity" />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-800 border-slate-700 text-white max-h-64">
