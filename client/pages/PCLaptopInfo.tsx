@@ -1032,6 +1032,8 @@ export default function PCLaptopInfo() {
                       <TableHead>Storage ID</TableHead>
                       <TableHead>Storage Type</TableHead>
                       <TableHead>Storage Capacity</TableHead>
+                      <TableHead>Total RAM ID</TableHead>
+                      <TableHead>Total RAM Size</TableHead>
                       <TableHead>RAM ID</TableHead>
                       <TableHead>RAM 2 ID</TableHead>
                       <TableHead>Actions</TableHead>
@@ -1050,6 +1052,8 @@ export default function PCLaptopInfo() {
                         <TableCell>{(a as any).storageId || "-"}</TableCell>
                         <TableCell>{(a as any).storageType || "-"}</TableCell>
                         <TableCell>{(a as any).storageCapacity || "-"}</TableCell>
+                        <TableCell>{(a as any).totalRamId || "-"}</TableCell>
+                        <TableCell>{(a as any).totalRamSize || "-"}</TableCell>
                         <TableCell>{a.ramId || "-"}</TableCell>
                         <TableCell>{a.ramId2 || "-"}</TableCell>
                         <TableCell>
