@@ -259,7 +259,6 @@ export default function PCLaptopInfo() {
         storageId: (itemToEdit as any).storageId || "none",
         storageType: (itemToEdit as any).storageType || "none",
         storageCapacity: (itemToEdit as any).storageCapacity || "",
-        totalRamId: (itemToEdit as any).totalRamId || "none",
         totalRamSize: (itemToEdit as any).totalRamSize || "",
         ramId: itemToEdit.ramId || "none",
         ramId2: itemToEdit.ramId2 || "none",
