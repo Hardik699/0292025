@@ -32,6 +32,10 @@ type Asset = {
   headphoneId?: string;
   powerSupplyId?: string;
   ramId?: string;
+  storageId?: string;
+  storageType?: string;
+  storageCapacity?: string;
+  totalRamSize?: string;
 };
 
 type SysAsset = { id: string; category: string };
@@ -74,6 +78,9 @@ export default function PCLaptopInfo() {
     headphoneId: "",
     powerSupplyId: "",
     storageId: "",
+    storageType: "none",
+    storageCapacity: "",
+    totalRamSize: "",
     ramId: "",
     ramId2: "",
   });
@@ -93,6 +100,7 @@ export default function PCLaptopInfo() {
     return allAssets.filter((asset) => !usedIds.includes(asset.id));
   };
 
+  // Initial component load - only runs once
   useEffect(() => {
     // Reset editing state on component load
     setEditingItem(null);
@@ -101,22 +109,25 @@ export default function PCLaptopInfo() {
     const raw = localStorage.getItem(STORAGE_KEY);
     const currentItems = raw ? JSON.parse(raw) : [];
     setItems(currentItems);
+  }, []);
 
+  // Asset refresh when items change - separate to prevent infinite loop
+  useEffect(() => {
     const sysRaw = localStorage.getItem(SYS_STORAGE_KEY);
     const sysList: SysAsset[] = sysRaw ? JSON.parse(sysRaw) : [];
 
     // Get all used IDs for each component type
-    const usedMouseIds = getUsedIds(currentItems, "mouseId");
-    const usedKeyboardIds = getUsedIds(currentItems, "keyboardId");
-    const usedMotherboardIds = getUsedIds(currentItems, "motherboardId");
-    const usedCameraIds = getUsedIds(currentItems, "cameraId");
-    const usedHeadphoneIds = getUsedIds(currentItems, "headphoneId");
-    const usedPowerSupplyIds = getUsedIds(currentItems, "powerSupplyId");
-    const usedStorageIds = getUsedIds(currentItems as any, "storageId" as any);
+    const usedMouseIds = getUsedIds(items, "mouseId");
+    const usedKeyboardIds = getUsedIds(items, "keyboardId");
+    const usedMotherboardIds = getUsedIds(items, "motherboardId");
+    const usedCameraIds = getUsedIds(items, "cameraId");
+    const usedHeadphoneIds = getUsedIds(items, "headphoneId");
+    const usedPowerSupplyIds = getUsedIds(items, "powerSupplyId");
+    const usedStorageIds = getUsedIds(items as any, "storageId" as any);
     const usedRamIds = Array.from(
       new Set([
-        ...getUsedIds(currentItems, "ramId"),
-        ...getUsedIds(currentItems as any, "ramId2" as any),
+        ...getUsedIds(items, "ramId"),
+        ...getUsedIds(items as any, "ramId2" as any),
       ]),
     );
 
@@ -150,7 +161,7 @@ export default function PCLaptopInfo() {
     );
     setStorageAssets(getAvailableAssets(allStorageAssets, usedStorageIds));
     setRamAssets(getAvailableAssets(allRamAssets, usedRamIds));
-  }, []);
+  }, [items.length]);
 
   const addNew = () => {
     // Force reset all edit state
@@ -167,76 +178,10 @@ export default function PCLaptopInfo() {
       setEditingItem(null);
     }
 
-    // Refresh available assets before opening form
+    // Use existing asset states instead of refreshing to avoid duplicate keys
+    // Only get current items for ID generation in add mode
     const raw = localStorage.getItem(STORAGE_KEY);
     const currentItems = raw ? JSON.parse(raw) : [];
-
-    const sysRaw = localStorage.getItem(SYS_STORAGE_KEY);
-    const sysList: SysAsset[] = sysRaw ? JSON.parse(sysRaw) : [];
-
-    // Get all used IDs for each component type
-    // When editing, exclude the current item's IDs from "used" so they appear as available
-    const itemsToCheck = itemToEdit
-      ? currentItems.filter((item) => item.id !== itemToEdit.id)
-      : currentItems;
-
-    const usedMouseIds = getUsedIds(itemsToCheck, "mouseId");
-    const usedKeyboardIds = getUsedIds(itemsToCheck, "keyboardId");
-    const usedMotherboardIds = getUsedIds(itemsToCheck, "motherboardId");
-    const usedCameraIds = getUsedIds(itemsToCheck, "cameraId");
-    const usedHeadphoneIds = getUsedIds(itemsToCheck, "headphoneId");
-    const usedPowerSupplyIds = getUsedIds(itemsToCheck, "powerSupplyId");
-    const usedStorageIds = getUsedIds(itemsToCheck as any, "storageId" as any);
-    const usedRamIds = Array.from(
-      new Set([
-        ...getUsedIds(itemsToCheck, "ramId"),
-        ...getUsedIds(itemsToCheck as any, "ramId2" as any),
-      ]),
-    );
-
-    // Get fresh available assets
-    const freshMouseAssets = getAvailableAssets(
-      sysList.filter((s) => s.category === "mouse"),
-      usedMouseIds,
-    );
-    const freshKeyboardAssets = getAvailableAssets(
-      sysList.filter((s) => s.category === "keyboard"),
-      usedKeyboardIds,
-    );
-    const freshMotherboardAssets = getAvailableAssets(
-      sysList.filter((s) => s.category === "motherboard"),
-      usedMotherboardIds,
-    );
-    const freshCameraAssets = getAvailableAssets(
-      sysList.filter((s) => s.category === "camera"),
-      usedCameraIds,
-    );
-    const freshHeadphoneAssets = getAvailableAssets(
-      sysList.filter((s) => s.category === "headphone"),
-      usedHeadphoneIds,
-    );
-    const freshPowerSupplyAssets = getAvailableAssets(
-      sysList.filter((s) => s.category === "power-supply"),
-      usedPowerSupplyIds,
-    );
-    const freshStorageAssets = getAvailableAssets(
-      sysList.filter((s) => s.category === "storage"),
-      usedStorageIds,
-    );
-    const freshRamAssets = getAvailableAssets(
-      sysList.filter((s) => s.category === "ram"),
-      usedRamIds,
-    );
-
-    // Update state with fresh data
-    setMouseAssets(freshMouseAssets);
-    setKeyboardAssets(freshKeyboardAssets);
-    setMotherboardAssets(freshMotherboardAssets);
-    setCameraAssets(freshCameraAssets);
-    setHeadphoneAssets(freshHeadphoneAssets);
-    setPowerSupplyAssets(freshPowerSupplyAssets);
-    setStorageAssets(freshStorageAssets);
-    setRamAssets(freshRamAssets);
 
     if (itemToEdit) {
       // Edit mode - populate form with existing data
@@ -250,6 +195,9 @@ export default function PCLaptopInfo() {
         headphoneId: itemToEdit.headphoneId || "none",
         powerSupplyId: itemToEdit.powerSupplyId || "none",
         storageId: (itemToEdit as any).storageId || "none",
+        storageType: (itemToEdit as any).storageType || "none",
+        storageCapacity: (itemToEdit as any).storageCapacity || "",
+        totalRamSize: (itemToEdit as any).totalRamSize || "",
         ramId: itemToEdit.ramId || "none",
         ramId2: itemToEdit.ramId2 || "none",
       });
@@ -266,6 +214,9 @@ export default function PCLaptopInfo() {
         headphoneId: "none",
         powerSupplyId: "none",
         storageId: "none",
+        storageType: "none",
+        storageCapacity: "",
+        totalRamSize: "",
         ramId: "none",
         ramId2: "none",
       });
@@ -314,6 +265,18 @@ export default function PCLaptopInfo() {
         (form as any).storageId && (form as any).storageId !== "none"
           ? (form as any).storageId.trim()
           : undefined,
+      storageType:
+        (form as any).storageType && (form as any).storageType.trim()
+          ? (form as any).storageType.trim()
+          : undefined,
+      storageCapacity:
+        (form as any).storageCapacity && (form as any).storageCapacity.trim()
+          ? (form as any).storageCapacity.trim()
+          : undefined,
+      totalRamSize:
+        (form as any).totalRamSize && (form as any).totalRamSize.trim()
+          ? (form as any).totalRamSize.trim()
+          : undefined,
       ramId:
         form.ramId && form.ramId !== "none" ? form.ramId.trim() : undefined,
     };
@@ -330,75 +293,6 @@ export default function PCLaptopInfo() {
     setItems(next);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
 
-    // Refresh available assets after saving
-    const sysRaw = localStorage.getItem(SYS_STORAGE_KEY);
-    const sysList: SysAsset[] = sysRaw ? JSON.parse(sysRaw) : [];
-
-    // Get all used IDs including the one we just saved
-    const usedMouseIds = getUsedIds(next, "mouseId");
-    const usedKeyboardIds = getUsedIds(next, "keyboardId");
-    const usedMotherboardIds = getUsedIds(next, "motherboardId");
-    const usedCameraIds = getUsedIds(next, "cameraId");
-    const usedHeadphoneIds = getUsedIds(next, "headphoneId");
-    const usedPowerSupplyIds = getUsedIds(next, "powerSupplyId");
-    const usedStorageIds = getUsedIds(next as any, "storageId" as any);
-    const usedRamIds = Array.from(
-      new Set([
-        ...getUsedIds(next, "ramId"),
-        ...getUsedIds(next as any, "ramId2" as any),
-      ]),
-    );
-
-    // Update available assets
-    setMouseAssets(
-      getAvailableAssets(
-        sysList.filter((s) => s.category === "mouse"),
-        usedMouseIds,
-      ),
-    );
-    setKeyboardAssets(
-      getAvailableAssets(
-        sysList.filter((s) => s.category === "keyboard"),
-        usedKeyboardIds,
-      ),
-    );
-    setMotherboardAssets(
-      getAvailableAssets(
-        sysList.filter((s) => s.category === "motherboard"),
-        usedMotherboardIds,
-      ),
-    );
-    setCameraAssets(
-      getAvailableAssets(
-        sysList.filter((s) => s.category === "camera"),
-        usedCameraIds,
-      ),
-    );
-    setHeadphoneAssets(
-      getAvailableAssets(
-        sysList.filter((s) => s.category === "headphone"),
-        usedHeadphoneIds,
-      ),
-    );
-    setPowerSupplyAssets(
-      getAvailableAssets(
-        sysList.filter((s) => s.category === "power-supply"),
-        usedPowerSupplyIds,
-      ),
-    );
-    setStorageAssets(
-      getAvailableAssets(
-        sysList.filter((s) => s.category === "storage"),
-        usedStorageIds,
-      ),
-    );
-    setRamAssets(
-      getAvailableAssets(
-        sysList.filter((s) => s.category === "ram"),
-        usedRamIds,
-      ),
-    );
-
     setShowForm(false);
     setEditingItem(null);
 
@@ -412,6 +306,9 @@ export default function PCLaptopInfo() {
       headphoneId: "none",
       powerSupplyId: "none",
       storageId: "none",
+      storageType: "none",
+      storageCapacity: "",
+      totalRamSize: "",
       ramId: "none",
       ramId2: "none",
     });
@@ -689,50 +586,244 @@ export default function PCLaptopInfo() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">RAM (IDs)</Label>
+                  <Label className="text-slate-300">
+                    Storage Type (System Info IDs)
+                  </Label>
                   <Select
-                    value={form.ramId}
-                    onValueChange={(v) => setForm((s) => ({ ...s, ramId: v }))}
+                    value={form.storageType}
+                    onValueChange={(v) => {
+                      // Auto-populate storage capacity when storage ID is selected
+                      if (v === "none") {
+                        setForm((s) => ({
+                          ...s,
+                          storageType: v,
+                          storageId: "",
+                          storageCapacity: "",
+                        }));
+                      } else {
+                        // Find the selected storage asset
+                        const sysRaw = localStorage.getItem("systemAssets");
+                        const sysList = sysRaw ? JSON.parse(sysRaw) : [];
+                        const selectedStorage = sysList.find(
+                          (asset) =>
+                            asset.id === v && asset.category === "storage",
+                        );
+
+                        if (selectedStorage) {
+                          setForm((s) => ({
+                            ...s,
+                            storageType: v, // Store the storage ID in storageType
+                            storageId: v, // Also store in storageId for compatibility
+                            storageCapacity:
+                              selectedStorage.storageCapacity || "",
+                          }));
+                        } else {
+                          setForm((s) => ({
+                            ...s,
+                            storageType: v,
+                            storageId: v,
+                          }));
+                        }
+                      }
+                    }}
                   >
                     <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
                       <SelectValue
                         placeholder={
-                          ramAssets.length
-                            ? "Select available RAM"
-                            : "No available RAM"
+                          storageAssets.length
+                            ? "Select storage ID from System Info"
+                            : "No storage available - Create in System Info first"
                         }
                       />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-800 border-slate-700 text-white max-h-64">
                       <SelectItem value="none">
-                        <span className="text-slate-400">-- No RAM --</span>
+                        <span className="text-slate-400">-- No Storage --</span>
                       </SelectItem>
-                      {ramAssets.length === 0 ? (
+                      {storageAssets.length === 0 ? (
                         <div className="px-3 py-2 text-slate-400">
-                          No available RAM items
+                          No available storage items
                         </div>
                       ) : (
-                        ramAssets.map((m) => (
-                          <SelectItem key={m.id} value={m.id}>
-                            {m.id}
-                          </SelectItem>
-                        ))
+                        storageAssets.map((storage) => {
+                          // Get full storage info from system assets
+                          const sysRaw = localStorage.getItem("systemAssets");
+                          const sysList = sysRaw ? JSON.parse(sysRaw) : [];
+                          const storageInfo = sysList.find(
+                            (asset) =>
+                              asset.id === storage.id &&
+                              asset.category === "storage",
+                          );
+
+                          return (
+                            <SelectItem
+                              key={`storage-${storage.id}`}
+                              value={storage.id}
+                            >
+                              <div className="flex items-center justify-between w-full">
+                                <span>{storage.id}</span>
+                                <span className="text-xs text-slate-400 ml-2">
+                                  {storageInfo?.storageType || ""}{" "}
+                                  {storageInfo?.storageCapacity || ""}
+                                </span>
+                              </div>
+                            </SelectItem>
+                          );
+                        })
                       )}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">RAM (Slot 2)</Label>
+                  <Label className="text-slate-300">
+                    Storage Capacity{" "}
+                    {form.storageType &&
+                      form.storageType !== "none" &&
+                      "(Auto-filled from System Info)"}
+                  </Label>
                   <Select
-                    value={form.ramId2}
-                    onValueChange={(v) => setForm((s) => ({ ...s, ramId2: v }))}
+                    value={form.storageCapacity}
+                    onValueChange={(v) =>
+                      setForm((s) => ({ ...s, storageCapacity: v }))
+                    }
+                    disabled={form.storageType && form.storageType !== "none"}
+                  >
+                    <SelectTrigger
+                      className={`bg-slate-800/50 border-slate-700 text-white ${
+                        form.storageType && form.storageType !== "none"
+                          ? "opacity-75 cursor-not-allowed"
+                          : ""
+                      }`}
+                    >
+                      <SelectValue placeholder="Capacity will auto-fill when storage ID is selected" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white max-h-64">
+                      {["128GB", "256GB", "512GB", "1TB", "2TB", "4TB"].map(
+                        (c) => (
+                          <SelectItem key={c} value={c}>
+                            {c}
+                          </SelectItem>
+                        ),
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-slate-300">
+                    Total RAM (Auto-calculated from Slot 1 + Slot 2)
+                  </Label>
+                  <div className="flex h-10 w-full rounded-md border bg-slate-800/50 border-slate-700 px-3 py-2 text-sm">
+                    <span className="text-slate-300">
+                      {(() => {
+                        // Auto-calculate total RAM from slot 1 and slot 2
+                        const sysRaw = localStorage.getItem("systemAssets");
+                        const sysList = sysRaw ? JSON.parse(sysRaw) : [];
+
+                        let slot1Size = 0;
+                        let slot2Size = 0;
+
+                        if (form.ramId && form.ramId !== "none") {
+                          const ram1 = sysList.find(
+                            (asset) =>
+                              asset.id === form.ramId &&
+                              asset.category === "ram",
+                          );
+                          if (ram1?.ramSize) {
+                            slot1Size = parseInt(
+                              ram1.ramSize.replace(/GB|TB/gi, ""),
+                            );
+                            if (ram1.ramSize.toLowerCase().includes("tb"))
+                              slot1Size *= 1024;
+                          }
+                        }
+
+                        if (form.ramId2 && form.ramId2 !== "none") {
+                          const ram2 = sysList.find(
+                            (asset) =>
+                              asset.id === form.ramId2 &&
+                              asset.category === "ram",
+                          );
+                          if (ram2?.ramSize) {
+                            slot2Size = parseInt(
+                              ram2.ramSize.replace(/GB|TB/gi, ""),
+                            );
+                            if (ram2.ramSize.toLowerCase().includes("tb"))
+                              slot2Size *= 1024;
+                          }
+                        }
+
+                        const total = slot1Size + slot2Size;
+                        if (total === 0) return "No RAM selected";
+                        if (total >= 1024)
+                          return `${(total / 1024).toFixed(total % 1024 === 0 ? 0 : 1)}TB`;
+                        return `${total}GB`;
+                      })()}
+                    </span>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-slate-300">
+                    RAM Slot 1 (System Info IDs)
+                  </Label>
+                  <Select
+                    value={form.ramId}
+                    onValueChange={(v) => {
+                      // Auto-calculate total RAM when slot 1 changes
+                      const sysRaw = localStorage.getItem("systemAssets");
+                      const sysList = sysRaw ? JSON.parse(sysRaw) : [];
+
+                      let slot1Size = 0;
+                      let slot2Size = 0;
+
+                      if (v && v !== "none") {
+                        const ram1 = sysList.find(
+                          (asset) => asset.id === v && asset.category === "ram",
+                        );
+                        if (ram1?.ramSize) {
+                          slot1Size = parseInt(
+                            ram1.ramSize.replace(/GB|TB/gi, ""),
+                          );
+                          if (ram1.ramSize.toLowerCase().includes("tb"))
+                            slot1Size *= 1024;
+                        }
+                      }
+
+                      if (form.ramId2 && form.ramId2 !== "none") {
+                        const ram2 = sysList.find(
+                          (asset) =>
+                            asset.id === form.ramId2 &&
+                            asset.category === "ram",
+                        );
+                        if (ram2?.ramSize) {
+                          slot2Size = parseInt(
+                            ram2.ramSize.replace(/GB|TB/gi, ""),
+                          );
+                          if (ram2.ramSize.toLowerCase().includes("tb"))
+                            slot2Size *= 1024;
+                        }
+                      }
+
+                      const total = slot1Size + slot2Size;
+                      let totalStr = "";
+                      if (total > 0) {
+                        if (total >= 1024)
+                          totalStr = `${(total / 1024).toFixed(total % 1024 === 0 ? 0 : 1)}TB`;
+                        else totalStr = `${total}GB`;
+                      }
+
+                      setForm((s) => ({
+                        ...s,
+                        ramId: v,
+                        totalRamSize: totalStr,
+                      }));
+                    }}
                   >
                     <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
                       <SelectValue
                         placeholder={
                           ramAssets.length
-                            ? "Select available RAM"
-                            : "No available RAM"
+                            ? "Select RAM from System Info"
+                            : "No RAM available"
                         }
                       />
                     </SelectTrigger>
@@ -745,11 +836,126 @@ export default function PCLaptopInfo() {
                           No available RAM items
                         </div>
                       ) : (
-                        ramAssets.map((m) => (
-                          <SelectItem key={m.id} value={m.id}>
-                            {m.id}
-                          </SelectItem>
-                        ))
+                        ramAssets.map((ram) => {
+                          // Get full RAM info from system assets
+                          const sysRaw = localStorage.getItem("systemAssets");
+                          const sysList = sysRaw ? JSON.parse(sysRaw) : [];
+                          const ramInfo = sysList.find(
+                            (asset) =>
+                              asset.id === ram.id && asset.category === "ram",
+                          );
+
+                          return (
+                            <SelectItem key={`ram1-${ram.id}`} value={ram.id}>
+                              <div className="flex items-center justify-between w-full">
+                                <span>{ram.id}</span>
+                                <span className="text-xs text-slate-400 ml-2">
+                                  {ramInfo?.ramSize || ""}{" "}
+                                  {ramInfo?.ramType || ""}
+                                </span>
+                              </div>
+                            </SelectItem>
+                          );
+                        })
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-slate-300">
+                    RAM Slot 2 (System Info IDs)
+                  </Label>
+                  <Select
+                    value={form.ramId2}
+                    onValueChange={(v) => {
+                      // Auto-calculate total RAM when slot 2 changes
+                      const sysRaw = localStorage.getItem("systemAssets");
+                      const sysList = sysRaw ? JSON.parse(sysRaw) : [];
+
+                      let slot1Size = 0;
+                      let slot2Size = 0;
+
+                      if (form.ramId && form.ramId !== "none") {
+                        const ram1 = sysList.find(
+                          (asset) =>
+                            asset.id === form.ramId && asset.category === "ram",
+                        );
+                        if (ram1?.ramSize) {
+                          slot1Size = parseInt(
+                            ram1.ramSize.replace(/GB|TB/gi, ""),
+                          );
+                          if (ram1.ramSize.toLowerCase().includes("tb"))
+                            slot1Size *= 1024;
+                        }
+                      }
+
+                      if (v && v !== "none") {
+                        const ram2 = sysList.find(
+                          (asset) => asset.id === v && asset.category === "ram",
+                        );
+                        if (ram2?.ramSize) {
+                          slot2Size = parseInt(
+                            ram2.ramSize.replace(/GB|TB/gi, ""),
+                          );
+                          if (ram2.ramSize.toLowerCase().includes("tb"))
+                            slot2Size *= 1024;
+                        }
+                      }
+
+                      const total = slot1Size + slot2Size;
+                      let totalStr = "";
+                      if (total > 0) {
+                        if (total >= 1024)
+                          totalStr = `${(total / 1024).toFixed(total % 1024 === 0 ? 0 : 1)}TB`;
+                        else totalStr = `${total}GB`;
+                      }
+
+                      setForm((s) => ({
+                        ...s,
+                        ramId2: v,
+                        totalRamSize: totalStr,
+                      }));
+                    }}
+                  >
+                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                      <SelectValue
+                        placeholder={
+                          ramAssets.length
+                            ? "Select RAM from System Info"
+                            : "No RAM available"
+                        }
+                      />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white max-h-64">
+                      <SelectItem value="none">
+                        <span className="text-slate-400">-- No RAM --</span>
+                      </SelectItem>
+                      {ramAssets.length === 0 ? (
+                        <div className="px-3 py-2 text-slate-400">
+                          No available RAM items
+                        </div>
+                      ) : (
+                        ramAssets.map((ram) => {
+                          // Get full RAM info from system assets
+                          const sysRaw = localStorage.getItem("systemAssets");
+                          const sysList = sysRaw ? JSON.parse(sysRaw) : [];
+                          const ramInfo = sysList.find(
+                            (asset) =>
+                              asset.id === ram.id && asset.category === "ram",
+                          );
+
+                          return (
+                            <SelectItem key={`ram2-${ram.id}`} value={ram.id}>
+                              <div className="flex items-center justify-between w-full">
+                                <span>{ram.id}</span>
+                                <span className="text-xs text-slate-400 ml-2">
+                                  {ramInfo?.ramSize || ""}{" "}
+                                  {ramInfo?.ramType || ""}
+                                </span>
+                              </div>
+                            </SelectItem>
+                          );
+                        })
                       )}
                     </SelectContent>
                   </Select>
@@ -797,8 +1003,12 @@ export default function PCLaptopInfo() {
                       <TableHead>Camera ID</TableHead>
                       <TableHead>Headphone ID</TableHead>
                       <TableHead>Power Supply ID</TableHead>
-                      <TableHead>RAM ID</TableHead>
-                      <TableHead>RAM 2 ID</TableHead>
+                      <TableHead>Storage ID</TableHead>
+                      <TableHead>Storage Type</TableHead>
+                      <TableHead>Storage Capacity</TableHead>
+                      <TableHead>Total RAM Size</TableHead>
+                      <TableHead>RAM Slot 1 ID</TableHead>
+                      <TableHead>RAM Slot 2 ID</TableHead>
                       <TableHead>Actions</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -812,6 +1022,12 @@ export default function PCLaptopInfo() {
                         <TableCell>{a.cameraId || "-"}</TableCell>
                         <TableCell>{a.headphoneId || "-"}</TableCell>
                         <TableCell>{a.powerSupplyId || "-"}</TableCell>
+                        <TableCell>{(a as any).storageId || "-"}</TableCell>
+                        <TableCell>{(a as any).storageType || "-"}</TableCell>
+                        <TableCell>
+                          {(a as any).storageCapacity || "-"}
+                        </TableCell>
+                        <TableCell>{(a as any).totalRamSize || "-"}</TableCell>
                         <TableCell>{a.ramId || "-"}</TableCell>
                         <TableCell>{a.ramId2 || "-"}</TableCell>
                         <TableCell>
