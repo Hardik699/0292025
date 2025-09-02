@@ -785,7 +785,7 @@ export default function PCLaptopInfo() {
                     disabled={form.storageType && form.storageType !== "none"}
                   >
                     <SelectTrigger className={`bg-slate-800/50 border-slate-700 text-white ${
-                      form.storageId && form.storageId !== "none\" ? \"opacity-75\" : "
+                      form.storageType && form.storageType !== "none" ? "opacity-75 cursor-not-allowed" : ""
                     }`}>
                       <SelectValue placeholder="Select capacity" />
                     </SelectTrigger>
