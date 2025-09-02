@@ -175,6 +175,9 @@ export default function PCLaptopInfo() {
     }
 
     // Use existing asset states instead of refreshing to avoid duplicate keys
+    // Only get current items for ID generation in add mode
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const currentItems = raw ? JSON.parse(raw) : [];
 
     if (itemToEdit) {
       // Edit mode - populate form with existing data
