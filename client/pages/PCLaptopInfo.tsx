@@ -279,7 +279,6 @@ export default function PCLaptopInfo() {
         storageId: "none",
         storageType: "none",
         storageCapacity: "",
-        totalRamId: "none",
         totalRamSize: "",
         ramId: "none",
         ramId2: "none",
