@@ -35,6 +35,8 @@ type Asset = {
   storageId?: string;
   storageType?: string;
   storageCapacity?: string;
+  totalRamId?: string;
+  totalRamSize?: string;
 };
 
 type SysAsset = { id: string; category: string };
@@ -79,6 +81,8 @@ export default function PCLaptopInfo() {
     storageId: "",
     storageType: "none",
     storageCapacity: "",
+    totalRamId: "none",
+    totalRamSize: "",
     ramId: "",
     ramId2: "",
   });
@@ -257,6 +261,8 @@ export default function PCLaptopInfo() {
         storageId: (itemToEdit as any).storageId || "none",
         storageType: (itemToEdit as any).storageType || "none",
         storageCapacity: (itemToEdit as any).storageCapacity || "",
+        totalRamId: (itemToEdit as any).totalRamId || "none",
+        totalRamSize: (itemToEdit as any).totalRamSize || "",
         ramId: itemToEdit.ramId || "none",
         ramId2: itemToEdit.ramId2 || "none",
       });
@@ -275,6 +281,8 @@ export default function PCLaptopInfo() {
         storageId: "none",
         storageType: "none",
         storageCapacity: "",
+        totalRamId: "none",
+        totalRamSize: "",
         ramId: "none",
         ramId2: "none",
       });
@@ -330,6 +338,14 @@ export default function PCLaptopInfo() {
       storageCapacity:
         (form as any).storageCapacity && (form as any).storageCapacity.trim()
           ? (form as any).storageCapacity.trim()
+          : undefined,
+      totalRamId:
+        (form as any).totalRamId && (form as any).totalRamId !== "none"
+          ? (form as any).totalRamId.trim()
+          : undefined,
+      totalRamSize:
+        (form as any).totalRamSize && (form as any).totalRamSize.trim()
+          ? (form as any).totalRamSize.trim()
           : undefined,
       ramId:
         form.ramId && form.ramId !== "none" ? form.ramId.trim() : undefined,
@@ -431,6 +447,8 @@ export default function PCLaptopInfo() {
       storageId: "none",
       storageType: "none",
       storageCapacity: "",
+      totalRamId: "none",
+      totalRamSize: "",
       ramId: "none",
       ramId2: "none",
     });
