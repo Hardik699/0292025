@@ -586,28 +586,43 @@ export default function PCLaptopInfo() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Storage Type (System Info IDs)</Label>
+                  <Label className="text-slate-300">
+                    Storage Type (System Info IDs)
+                  </Label>
                   <Select
                     value={form.storageType}
                     onValueChange={(v) => {
                       // Auto-populate storage capacity when storage ID is selected
                       if (v === "none") {
-                        setForm((s) => ({ ...s, storageType: v, storageId: "", storageCapacity: "" }));
+                        setForm((s) => ({
+                          ...s,
+                          storageType: v,
+                          storageId: "",
+                          storageCapacity: "",
+                        }));
                       } else {
                         // Find the selected storage asset
                         const sysRaw = localStorage.getItem("systemAssets");
                         const sysList = sysRaw ? JSON.parse(sysRaw) : [];
-                        const selectedStorage = sysList.find((asset) => asset.id === v && asset.category === "storage");
+                        const selectedStorage = sysList.find(
+                          (asset) =>
+                            asset.id === v && asset.category === "storage",
+                        );
 
                         if (selectedStorage) {
                           setForm((s) => ({
                             ...s,
                             storageType: v, // Store the storage ID in storageType
                             storageId: v, // Also store in storageId for compatibility
-                            storageCapacity: selectedStorage.storageCapacity || ""
+                            storageCapacity:
+                              selectedStorage.storageCapacity || "",
                           }));
                         } else {
-                          setForm((s) => ({ ...s, storageType: v, storageId: v }));
+                          setForm((s) => ({
+                            ...s,
+                            storageType: v,
+                            storageId: v,
+                          }));
                         }
                       }
                     }}
@@ -634,14 +649,22 @@ export default function PCLaptopInfo() {
                           // Get full storage info from system assets
                           const sysRaw = localStorage.getItem("systemAssets");
                           const sysList = sysRaw ? JSON.parse(sysRaw) : [];
-                          const storageInfo = sysList.find((asset) => asset.id === storage.id && asset.category === "storage");
+                          const storageInfo = sysList.find(
+                            (asset) =>
+                              asset.id === storage.id &&
+                              asset.category === "storage",
+                          );
 
                           return (
-                            <SelectItem key={`storage-${storage.id}`} value={storage.id}>
+                            <SelectItem
+                              key={`storage-${storage.id}`}
+                              value={storage.id}
+                            >
                               <div className="flex items-center justify-between w-full">
                                 <span>{storage.id}</span>
                                 <span className="text-xs text-slate-400 ml-2">
-                                  {storageInfo?.storageType || ""} {storageInfo?.storageCapacity || ""}
+                                  {storageInfo?.storageType || ""}{" "}
+                                  {storageInfo?.storageCapacity || ""}
                                 </span>
                               </div>
                             </SelectItem>
@@ -653,7 +676,10 @@ export default function PCLaptopInfo() {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-slate-300">
-                    Storage Capacity {form.storageType && form.storageType !== "none" && "(Auto-filled from System Info)"}
+                    Storage Capacity{" "}
+                    {form.storageType &&
+                      form.storageType !== "none" &&
+                      "(Auto-filled from System Info)"}
                   </Label>
                   <Select
                     value={form.storageCapacity}
@@ -662,29 +688,30 @@ export default function PCLaptopInfo() {
                     }
                     disabled={form.storageType && form.storageType !== "none"}
                   >
-                    <SelectTrigger className={`bg-slate-800/50 border-slate-700 text-white ${
-                      form.storageType && form.storageType !== "none" ? "opacity-75 cursor-not-allowed" : ""
-                    }`}>
+                    <SelectTrigger
+                      className={`bg-slate-800/50 border-slate-700 text-white ${
+                        form.storageType && form.storageType !== "none"
+                          ? "opacity-75 cursor-not-allowed"
+                          : ""
+                      }`}
+                    >
                       <SelectValue placeholder="Capacity will auto-fill when storage ID is selected" />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-800 border-slate-700 text-white max-h-64">
-                      {[
-                        "128GB",
-                        "256GB",
-                        "512GB",
-                        "1TB",
-                        "2TB",
-                        "4TB",
-                      ].map((c) => (
-                        <SelectItem key={c} value={c}>
-                          {c}
-                        </SelectItem>
-                      ))}
+                      {["128GB", "256GB", "512GB", "1TB", "2TB", "4TB"].map(
+                        (c) => (
+                          <SelectItem key={c} value={c}>
+                            {c}
+                          </SelectItem>
+                        ),
+                      )}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Total RAM (Auto-calculated from Slot 1 + Slot 2)</Label>
+                  <Label className="text-slate-300">
+                    Total RAM (Auto-calculated from Slot 1 + Slot 2)
+                  </Label>
                   <div className="flex h-10 w-full rounded-md border bg-slate-800/50 border-slate-700 px-3 py-2 text-sm">
                     <span className="text-slate-300">
                       {(() => {
@@ -696,31 +723,48 @@ export default function PCLaptopInfo() {
                         let slot2Size = 0;
 
                         if (form.ramId && form.ramId !== "none") {
-                          const ram1 = sysList.find((asset) => asset.id === form.ramId && asset.category === "ram");
+                          const ram1 = sysList.find(
+                            (asset) =>
+                              asset.id === form.ramId &&
+                              asset.category === "ram",
+                          );
                           if (ram1?.ramSize) {
-                            slot1Size = parseInt(ram1.ramSize.replace(/GB|TB/gi, ''));
-                            if (ram1.ramSize.toLowerCase().includes('tb')) slot1Size *= 1024;
+                            slot1Size = parseInt(
+                              ram1.ramSize.replace(/GB|TB/gi, ""),
+                            );
+                            if (ram1.ramSize.toLowerCase().includes("tb"))
+                              slot1Size *= 1024;
                           }
                         }
 
                         if (form.ramId2 && form.ramId2 !== "none") {
-                          const ram2 = sysList.find((asset) => asset.id === form.ramId2 && asset.category === "ram");
+                          const ram2 = sysList.find(
+                            (asset) =>
+                              asset.id === form.ramId2 &&
+                              asset.category === "ram",
+                          );
                           if (ram2?.ramSize) {
-                            slot2Size = parseInt(ram2.ramSize.replace(/GB|TB/gi, ''));
-                            if (ram2.ramSize.toLowerCase().includes('tb')) slot2Size *= 1024;
+                            slot2Size = parseInt(
+                              ram2.ramSize.replace(/GB|TB/gi, ""),
+                            );
+                            if (ram2.ramSize.toLowerCase().includes("tb"))
+                              slot2Size *= 1024;
                           }
                         }
 
                         const total = slot1Size + slot2Size;
                         if (total === 0) return "No RAM selected";
-                        if (total >= 1024) return `${(total / 1024).toFixed(total % 1024 === 0 ? 0 : 1)}TB`;
+                        if (total >= 1024)
+                          return `${(total / 1024).toFixed(total % 1024 === 0 ? 0 : 1)}TB`;
                         return `${total}GB`;
                       })()}
                     </span>
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">RAM Slot 1 (System Info IDs)</Label>
+                  <Label className="text-slate-300">
+                    RAM Slot 1 (System Info IDs)
+                  </Label>
                   <Select
                     value={form.ramId}
                     onValueChange={(v) => {
@@ -732,29 +776,46 @@ export default function PCLaptopInfo() {
                       let slot2Size = 0;
 
                       if (v && v !== "none") {
-                        const ram1 = sysList.find((asset) => asset.id === v && asset.category === "ram");
+                        const ram1 = sysList.find(
+                          (asset) => asset.id === v && asset.category === "ram",
+                        );
                         if (ram1?.ramSize) {
-                          slot1Size = parseInt(ram1.ramSize.replace(/GB|TB/gi, ''));
-                          if (ram1.ramSize.toLowerCase().includes('tb')) slot1Size *= 1024;
+                          slot1Size = parseInt(
+                            ram1.ramSize.replace(/GB|TB/gi, ""),
+                          );
+                          if (ram1.ramSize.toLowerCase().includes("tb"))
+                            slot1Size *= 1024;
                         }
                       }
 
                       if (form.ramId2 && form.ramId2 !== "none") {
-                        const ram2 = sysList.find((asset) => asset.id === form.ramId2 && asset.category === "ram");
+                        const ram2 = sysList.find(
+                          (asset) =>
+                            asset.id === form.ramId2 &&
+                            asset.category === "ram",
+                        );
                         if (ram2?.ramSize) {
-                          slot2Size = parseInt(ram2.ramSize.replace(/GB|TB/gi, ''));
-                          if (ram2.ramSize.toLowerCase().includes('tb')) slot2Size *= 1024;
+                          slot2Size = parseInt(
+                            ram2.ramSize.replace(/GB|TB/gi, ""),
+                          );
+                          if (ram2.ramSize.toLowerCase().includes("tb"))
+                            slot2Size *= 1024;
                         }
                       }
 
                       const total = slot1Size + slot2Size;
                       let totalStr = "";
                       if (total > 0) {
-                        if (total >= 1024) totalStr = `${(total / 1024).toFixed(total % 1024 === 0 ? 0 : 1)}TB`;
+                        if (total >= 1024)
+                          totalStr = `${(total / 1024).toFixed(total % 1024 === 0 ? 0 : 1)}TB`;
                         else totalStr = `${total}GB`;
                       }
 
-                      setForm((s) => ({ ...s, ramId: v, totalRamSize: totalStr }));
+                      setForm((s) => ({
+                        ...s,
+                        ramId: v,
+                        totalRamSize: totalStr,
+                      }));
                     }}
                   >
                     <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
@@ -779,14 +840,18 @@ export default function PCLaptopInfo() {
                           // Get full RAM info from system assets
                           const sysRaw = localStorage.getItem("systemAssets");
                           const sysList = sysRaw ? JSON.parse(sysRaw) : [];
-                          const ramInfo = sysList.find((asset) => asset.id === ram.id && asset.category === "ram");
+                          const ramInfo = sysList.find(
+                            (asset) =>
+                              asset.id === ram.id && asset.category === "ram",
+                          );
 
                           return (
                             <SelectItem key={`ram1-${ram.id}`} value={ram.id}>
                               <div className="flex items-center justify-between w-full">
                                 <span>{ram.id}</span>
                                 <span className="text-xs text-slate-400 ml-2">
-                                  {ramInfo?.ramSize || ""} {ramInfo?.ramType || ""}
+                                  {ramInfo?.ramSize || ""}{" "}
+                                  {ramInfo?.ramType || ""}
                                 </span>
                               </div>
                             </SelectItem>
@@ -797,7 +862,9 @@ export default function PCLaptopInfo() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">RAM Slot 2 (System Info IDs)</Label>
+                  <Label className="text-slate-300">
+                    RAM Slot 2 (System Info IDs)
+                  </Label>
                   <Select
                     value={form.ramId2}
                     onValueChange={(v) => {
@@ -809,29 +876,45 @@ export default function PCLaptopInfo() {
                       let slot2Size = 0;
 
                       if (form.ramId && form.ramId !== "none") {
-                        const ram1 = sysList.find((asset) => asset.id === form.ramId && asset.category === "ram");
+                        const ram1 = sysList.find(
+                          (asset) =>
+                            asset.id === form.ramId && asset.category === "ram",
+                        );
                         if (ram1?.ramSize) {
-                          slot1Size = parseInt(ram1.ramSize.replace(/GB|TB/gi, ''));
-                          if (ram1.ramSize.toLowerCase().includes('tb')) slot1Size *= 1024;
+                          slot1Size = parseInt(
+                            ram1.ramSize.replace(/GB|TB/gi, ""),
+                          );
+                          if (ram1.ramSize.toLowerCase().includes("tb"))
+                            slot1Size *= 1024;
                         }
                       }
 
                       if (v && v !== "none") {
-                        const ram2 = sysList.find((asset) => asset.id === v && asset.category === "ram");
+                        const ram2 = sysList.find(
+                          (asset) => asset.id === v && asset.category === "ram",
+                        );
                         if (ram2?.ramSize) {
-                          slot2Size = parseInt(ram2.ramSize.replace(/GB|TB/gi, ''));
-                          if (ram2.ramSize.toLowerCase().includes('tb')) slot2Size *= 1024;
+                          slot2Size = parseInt(
+                            ram2.ramSize.replace(/GB|TB/gi, ""),
+                          );
+                          if (ram2.ramSize.toLowerCase().includes("tb"))
+                            slot2Size *= 1024;
                         }
                       }
 
                       const total = slot1Size + slot2Size;
                       let totalStr = "";
                       if (total > 0) {
-                        if (total >= 1024) totalStr = `${(total / 1024).toFixed(total % 1024 === 0 ? 0 : 1)}TB`;
+                        if (total >= 1024)
+                          totalStr = `${(total / 1024).toFixed(total % 1024 === 0 ? 0 : 1)}TB`;
                         else totalStr = `${total}GB`;
                       }
 
-                      setForm((s) => ({ ...s, ramId2: v, totalRamSize: totalStr }));
+                      setForm((s) => ({
+                        ...s,
+                        ramId2: v,
+                        totalRamSize: totalStr,
+                      }));
                     }}
                   >
                     <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
@@ -856,14 +939,18 @@ export default function PCLaptopInfo() {
                           // Get full RAM info from system assets
                           const sysRaw = localStorage.getItem("systemAssets");
                           const sysList = sysRaw ? JSON.parse(sysRaw) : [];
-                          const ramInfo = sysList.find((asset) => asset.id === ram.id && asset.category === "ram");
+                          const ramInfo = sysList.find(
+                            (asset) =>
+                              asset.id === ram.id && asset.category === "ram",
+                          );
 
                           return (
                             <SelectItem key={`ram2-${ram.id}`} value={ram.id}>
                               <div className="flex items-center justify-between w-full">
                                 <span>{ram.id}</span>
                                 <span className="text-xs text-slate-400 ml-2">
-                                  {ramInfo?.ramSize || ""} {ramInfo?.ramType || ""}
+                                  {ramInfo?.ramSize || ""}{" "}
+                                  {ramInfo?.ramType || ""}
                                 </span>
                               </div>
                             </SelectItem>
@@ -937,7 +1024,9 @@ export default function PCLaptopInfo() {
                         <TableCell>{a.powerSupplyId || "-"}</TableCell>
                         <TableCell>{(a as any).storageId || "-"}</TableCell>
                         <TableCell>{(a as any).storageType || "-"}</TableCell>
-                        <TableCell>{(a as any).storageCapacity || "-"}</TableCell>
+                        <TableCell>
+                          {(a as any).storageCapacity || "-"}
+                        </TableCell>
                         <TableCell>{(a as any).totalRamSize || "-"}</TableCell>
                         <TableCell>{a.ramId || "-"}</TableCell>
                         <TableCell>{a.ramId2 || "-"}</TableCell>
