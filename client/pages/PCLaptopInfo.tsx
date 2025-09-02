@@ -335,10 +335,6 @@ export default function PCLaptopInfo() {
         (form as any).storageCapacity && (form as any).storageCapacity.trim()
           ? (form as any).storageCapacity.trim()
           : undefined,
-      totalRamId:
-        (form as any).totalRamId && (form as any).totalRamId !== "none"
-          ? (form as any).totalRamId.trim()
-          : undefined,
       totalRamSize:
         (form as any).totalRamSize && (form as any).totalRamSize.trim()
           ? (form as any).totalRamSize.trim()
