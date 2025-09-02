@@ -157,7 +157,7 @@ export default function PCLaptopInfo() {
     );
     setStorageAssets(getAvailableAssets(allStorageAssets, usedStorageIds));
     setRamAssets(getAvailableAssets(allRamAssets, usedRamIds));
-  }, []);
+  }, [items]);
 
   const addNew = () => {
     // Force reset all edit state
