@@ -708,13 +708,13 @@ export default function PCLaptopInfo() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">Storage (IDs)</Label>
+                  <Label className="text-slate-300">Storage Type (System Info IDs)</Label>
                   <Select
-                    value={form.storageId}
+                    value={form.storageType}
                     onValueChange={(v) => {
-                      // Auto-populate storage type and capacity when storage ID is selected
+                      // Auto-populate storage capacity when storage ID is selected
                       if (v === "none") {
-                        setForm((s) => ({ ...s, storageId: v, storageType: "", storageCapacity: "" }));
+                        setForm((s) => ({ ...s, storageType: v, storageId: "", storageCapacity: "" }));
                       } else {
                         // Find the selected storage asset
                         const sysRaw = localStorage.getItem("systemAssets");
@@ -724,12 +724,12 @@ export default function PCLaptopInfo() {
                         if (selectedStorage) {
                           setForm((s) => ({
                             ...s,
-                            storageId: v,
-                            storageType: selectedStorage.storageType || "",
+                            storageType: v, // Store the storage ID in storageType
+                            storageId: v, // Also store in storageId for compatibility
                             storageCapacity: selectedStorage.storageCapacity || ""
                           }));
                         } else {
-                          setForm((s) => ({ ...s, storageId: v }));
+                          setForm((s) => ({ ...s, storageType: v, storageId: v }));
                         }
                       }
                     }}
@@ -738,8 +738,8 @@ export default function PCLaptopInfo() {
                       <SelectValue
                         placeholder={
                           storageAssets.length
-                            ? "Select available storage"
-                            : "No available storage"
+                            ? "Select storage ID from System Info"
+                            : "No storage available - Create in System Info first"
                         }
                       />
                     </SelectTrigger>
@@ -752,37 +752,24 @@ export default function PCLaptopInfo() {
                           No available storage items
                         </div>
                       ) : (
-                        storageAssets.map((m) => (
-                          <SelectItem key={m.id} value={m.id}>
-                            {m.id}
-                          </SelectItem>
-                        ))
+                        storageAssets.map((storage) => {
+                          // Get full storage info from system assets
+                          const sysRaw = localStorage.getItem("systemAssets");
+                          const sysList = sysRaw ? JSON.parse(sysRaw) : [];
+                          const storageInfo = sysList.find((asset) => asset.id === storage.id && asset.category === "storage");
+
+                          return (
+                            <SelectItem key={storage.id} value={storage.id}>
+                              <div className="flex items-center justify-between w-full">
+                                <span>{storage.id}</span>
+                                <span className="text-xs text-slate-400 ml-2">
+                                  {storageInfo?.storageType || ""} {storageInfo?.storageCapacity || ""}
+                                </span>
+                              </div>
+                            </SelectItem>
+                          );
+                        })
                       )}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-slate-300">
-                    Storage Type {form.storageId && form.storageId !== "none" && "(Auto-filled)"}
-                  </Label>
-                  <Select
-                    value={form.storageType}
-                    onValueChange={(v) =>
-                      setForm((s) => ({ ...s, storageType: v }))
-                    }
-                    disabled={form.storageId && form.storageId !== "none"}
-                  >
-                    <SelectTrigger className={`bg-slate-800/50 border-slate-700 text-white ${
-                      form.storageId && form.storageId !== "none" ? "opacity-75" : ""
-                    }`}>
-                      <SelectValue placeholder="Select storage type" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-slate-800 border-slate-700 text-white max-h-64">
-                      {["SSD", "HDD", "NVMe"].map((t) => (
-                        <SelectItem key={t} value={t}>
-                          {t}
-                        </SelectItem>
-                      ))}
                     </SelectContent>
                   </Select>
                 </div>
