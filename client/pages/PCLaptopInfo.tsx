@@ -429,7 +429,7 @@ export default function PCLaptopInfo() {
       headphoneId: "none",
       powerSupplyId: "none",
       storageId: "none",
-      storageType: "",
+      storageType: "none",
       storageCapacity: "",
       ramId: "none",
       ramId2: "none",
