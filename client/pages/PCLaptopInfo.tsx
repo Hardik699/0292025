@@ -913,7 +913,7 @@ export default function PCLaptopInfo() {
                           const ramInfo = sysList.find((asset) => asset.id === ram.id && asset.category === "ram");
 
                           return (
-                            <SelectItem key={ram.id} value={ram.id}>
+                            <SelectItem key={`ram1-${ram.id}`} value={ram.id}>
                               <div className="flex items-center justify-between w-full">
                                 <span>{ram.id}</span>
                                 <span className="text-xs text-slate-400 ml-2">
