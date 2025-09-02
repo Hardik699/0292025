@@ -768,7 +768,7 @@ export default function PCLaptopInfo() {
                           const storageInfo = sysList.find((asset) => asset.id === storage.id && asset.category === "storage");
 
                           return (
-                            <SelectItem key={storage.id} value={storage.id}>
+                            <SelectItem key={`storage-${storage.id}`} value={storage.id}>
                               <div className="flex items-center justify-between w-full">
                                 <span>{storage.id}</span>
                                 <span className="text-xs text-slate-400 ml-2">
