@@ -775,14 +775,14 @@ export default function PCLaptopInfo() {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-slate-300">
-                    Storage Capacity {form.storageId && form.storageId !== "none" && "(Auto-filled)"}
+                    Storage Capacity {form.storageType && form.storageType !== "none" && "(Auto-filled from System Info)"}
                   </Label>
                   <Select
                     value={form.storageCapacity}
                     onValueChange={(v) =>
                       setForm((s) => ({ ...s, storageCapacity: v }))
                     }
-                    disabled={form.storageId && form.storageId !== "none"}
+                    disabled={form.storageType && form.storageType !== "none"}
                   >
                     <SelectTrigger className={`bg-slate-800/50 border-slate-700 text-white ${
                       form.storageId && form.storageId !== "none\" ? \"opacity-75\" : "
