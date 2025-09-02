@@ -851,17 +851,49 @@ export default function PCLaptopInfo() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-300">RAM (IDs)</Label>
+                  <Label className="text-slate-300">RAM Slot 1 (System Info IDs)</Label>
                   <Select
                     value={form.ramId}
-                    onValueChange={(v) => setForm((s) => ({ ...s, ramId: v }))}
+                    onValueChange={(v) => {
+                      // Auto-calculate total RAM when slot 1 changes
+                      const sysRaw = localStorage.getItem("systemAssets");
+                      const sysList = sysRaw ? JSON.parse(sysRaw) : [];
+
+                      let slot1Size = 0;
+                      let slot2Size = 0;
+
+                      if (v && v !== "none") {
+                        const ram1 = sysList.find((asset) => asset.id === v && asset.category === "ram");
+                        if (ram1?.ramSize) {
+                          slot1Size = parseInt(ram1.ramSize.replace(/GB|TB/gi, ''));
+                          if (ram1.ramSize.toLowerCase().includes('tb')) slot1Size *= 1024;
+                        }
+                      }
+
+                      if (form.ramId2 && form.ramId2 !== "none") {
+                        const ram2 = sysList.find((asset) => asset.id === form.ramId2 && asset.category === "ram");
+                        if (ram2?.ramSize) {
+                          slot2Size = parseInt(ram2.ramSize.replace(/GB|TB/gi, ''));
+                          if (ram2.ramSize.toLowerCase().includes('tb')) slot2Size *= 1024;
+                        }
+                      }
+
+                      const total = slot1Size + slot2Size;
+                      let totalStr = "";
+                      if (total > 0) {
+                        if (total >= 1024) totalStr = `${(total / 1024).toFixed(total % 1024 === 0 ? 0 : 1)}TB`;
+                        else totalStr = `${total}GB`;
+                      }
+
+                      setForm((s) => ({ ...s, ramId: v, totalRamSize: totalStr }));
+                    }}
                   >
                     <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
                       <SelectValue
                         placeholder={
                           ramAssets.length
-                            ? "Select available RAM"
-                            : "No available RAM"
+                            ? "Select RAM from System Info"
+                            : "No RAM available"
                         }
                       />
                     </SelectTrigger>
@@ -874,11 +906,23 @@ export default function PCLaptopInfo() {
                           No available RAM items
                         </div>
                       ) : (
-                        ramAssets.map((m) => (
-                          <SelectItem key={m.id} value={m.id}>
-                            {m.id}
-                          </SelectItem>
-                        ))
+                        ramAssets.map((ram) => {
+                          // Get full RAM info from system assets
+                          const sysRaw = localStorage.getItem("systemAssets");
+                          const sysList = sysRaw ? JSON.parse(sysRaw) : [];
+                          const ramInfo = sysList.find((asset) => asset.id === ram.id && asset.category === "ram");
+
+                          return (
+                            <SelectItem key={ram.id} value={ram.id}>
+                              <div className="flex items-center justify-between w-full">
+                                <span>{ram.id}</span>
+                                <span className="text-xs text-slate-400 ml-2">
+                                  {ramInfo?.ramSize || ""} {ramInfo?.ramType || ""}
+                                </span>
+                              </div>
+                            </SelectItem>
+                          );
+                        })
                       )}
                     </SelectContent>
                   </Select>
