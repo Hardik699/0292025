@@ -824,6 +824,103 @@ export default function PCLaptopInfo() {
                   </Select>
                 </div>
                 <div className="space-y-2">
+                  <Label className="text-slate-300">Total RAM (System Info IDs)</Label>
+                  <Select
+                    value={form.totalRamId}
+                    onValueChange={(v) => {
+                      // Auto-populate RAM size when RAM ID is selected
+                      if (v === "none") {
+                        setForm((s) => ({ ...s, totalRamId: v, totalRamSize: "" }));
+                      } else {
+                        // Find the selected RAM asset
+                        const sysRaw = localStorage.getItem("systemAssets");
+                        const sysList = sysRaw ? JSON.parse(sysRaw) : [];
+                        const selectedRam = sysList.find((asset) => asset.id === v && asset.category === "ram");
+
+                        if (selectedRam) {
+                          setForm((s) => ({
+                            ...s,
+                            totalRamId: v,
+                            totalRamSize: selectedRam.ramSize || ""
+                          }));
+                        } else {
+                          setForm((s) => ({ ...s, totalRamId: v }));
+                        }
+                      }
+                    }}
+                  >
+                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                      <SelectValue
+                        placeholder={
+                          ramAssets.length
+                            ? "Select RAM ID from System Info"
+                            : "No RAM available - Create in System Info first"
+                        }
+                      />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white max-h-64">
+                      <SelectItem value="none">
+                        <span className="text-slate-400">-- No Total RAM --</span>
+                      </SelectItem>
+                      {ramAssets.length === 0 ? (
+                        <div className="px-3 py-2 text-slate-400">
+                          No available RAM items
+                        </div>
+                      ) : (
+                        ramAssets.map((ram) => {
+                          // Get full RAM info from system assets
+                          const sysRaw = localStorage.getItem("systemAssets");
+                          const sysList = sysRaw ? JSON.parse(sysRaw) : [];
+                          const ramInfo = sysList.find((asset) => asset.id === ram.id && asset.category === "ram");
+
+                          return (
+                            <SelectItem key={ram.id} value={ram.id}>
+                              <div className="flex items-center justify-between w-full">
+                                <span>{ram.id}</span>
+                                <span className="text-xs text-slate-400 ml-2">
+                                  {ramInfo?.ramSize || ""} {ramInfo?.ramType || ""}
+                                </span>
+                              </div>
+                            </SelectItem>
+                          );
+                        })
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-slate-300">
+                    Total RAM Size {form.totalRamId && form.totalRamId !== "none" && "(Auto-filled from System Info)"}
+                  </Label>
+                  <Select
+                    value={form.totalRamSize}
+                    onValueChange={(v) =>
+                      setForm((s) => ({ ...s, totalRamSize: v }))
+                    }
+                    disabled={form.totalRamId && form.totalRamId !== "none"}
+                  >
+                    <SelectTrigger className={`bg-slate-800/50 border-slate-700 text-white ${
+                      form.totalRamId && form.totalRamId !== "none" ? "opacity-75 cursor-not-allowed" : ""
+                    }`}>
+                      <SelectValue placeholder="RAM size will auto-fill when RAM ID is selected" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white max-h-64">
+                      {[
+                        "2GB",
+                        "4GB",
+                        "8GB",
+                        "16GB",
+                        "32GB",
+                        "64GB",
+                      ].map((size) => (
+                        <SelectItem key={size} value={size}>
+                          {size}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
                   <Label className="text-slate-300">RAM (IDs)</Label>
                   <Select
                     value={form.ramId}
